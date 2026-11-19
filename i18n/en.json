@@ -103,5 +103,9 @@
   "status.verifying": "Verifying",
   "tabs.downloads": "Downloads",
   "tabs.search": "Search",
-  "tabs.settings": "Settings"
+  "tabs.settings": "Settings",
+  "details.folderTitle": "Hugging Face folder (safetensors)",
+  "details.folderDetail": "The whole model folder: weights, config and tokenizer. Runs on engines that read safetensors, such as vLLM.",
+  "details.folderFiles": "{count} files",
+  "details.downloadFolder": "Download folder"
 }

@@ -103,5 +103,9 @@
   "status.verifying": "Verificando",
   "tabs.downloads": "Downloads",
   "tabs.search": "Procurar",
-  "tabs.settings": "Configurações"
+  "tabs.settings": "Configurações",
+  "details.folderTitle": "Pasta Hugging Face (safetensors)",
+  "details.folderDetail": "A pasta inteira do modelo: pesos, configuração e tokenizer. Roda em motores que leem safetensors, como o vLLM.",
+  "details.folderFiles": "{count} arquivos",
+  "details.downloadFolder": "Baixar pasta"
 }

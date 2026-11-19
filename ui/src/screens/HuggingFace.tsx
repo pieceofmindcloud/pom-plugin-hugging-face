@@ -405,6 +405,37 @@ function DetailsDialog({
             <div><dt>{t("search.likes")}</dt><dd className="pb-mono">{fmt.num(model.likes)}</dd></div>
           </dl>
           {model.tags.length > 0 && <div className="pb-badges">{model.tags.map((tag) => <Badge key={tag}>{tag}</Badge>)}</div>}
+          {hf.folderFiles(model.files).length > 0 && (
+            <Panel className="pb-file">
+              <div className="pb-file-text">
+                <div className="pb-badges">
+                  <span className="pb-mono pb-strong">{t("details.folderTitle")}</span>
+                </div>
+                <p className="pb-muted pb-small">{t("details.folderDetail")}</p>
+                <p className="pb-faint pb-small pb-mono">{t("details.folderFiles", { count: hf.folderFiles(model.files).length })}</p>
+              </div>
+              <Button
+                size="sm"
+                variant="primary"
+                disabled={!canWrite()}
+                onClick={() =>
+                  onChoose(
+                    {
+                      filename: "config.json",
+                      size_bytes: null,
+                      quantization: "safetensors",
+                      installed: false,
+                      downloading: false,
+                      folderFiles: hf.folderFiles(model.files),
+                    },
+                    model,
+                  )
+                }
+              >
+                {t("details.downloadFolder")}
+              </Button>
+            </Panel>
+          )}
           <div>
             <div className="pb-caption"><span>{t("details.ggufFiles")}</span><span className="pb-mono">{model.gguf_files.length}</span></div>
             {model.gguf_files.length === 0 ? (
@@ -490,7 +521,9 @@ function DownloadDialog({
     ?? details.storage.destination_paths.map((path, index) => ({ path, available_bytes: index === 0 ? details.storage.available_bytes : null }));
   const chosen = folders.find((entry) => entry.path === folder) ?? folders[0] ?? null;
   const available = chosen?.available_bytes ?? null;
-  const { parts, sidecars } = hf.companions(file.filename, details.gguf_files);
+  const { parts, sidecars } = file.folderFiles
+    ? { parts: [], sidecars: [] }
+    : hf.companions(file.filename, details.gguf_files);
   const together = [file, ...parts, ...sidecars.filter((sidecar) => picked.has(sidecar.filename))];
   const required = together.every((item) => item.size_bytes != null)
     ? together.reduce((sum, item) => sum + (item.size_bytes ?? 0), 0)
@@ -507,7 +540,10 @@ function DownloadDialog({
         filename: file.filename,
         quantization: file.quantization,
         destination: details.storage.destinations && chosen ? chosen.path : undefined,
-        extraFiles: together.slice(1).map((item) => item.filename),
+        extraFiles: file.folderFiles
+          ? file.folderFiles.filter((name) => name !== file.filename)
+          : together.slice(1).map((item) => item.filename),
+        folder: Boolean(file.folderFiles),
       });
       for (const miss of started.failed ?? []) {
         void notify({ title: t("download.extraFailed", { name: miss.filename }), level: "error" });

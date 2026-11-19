@@ -33,6 +33,8 @@ export interface SearchResponse {
 
 export interface GgufFile {
   filename: string;
+  /** A Hugging Face model folder: every file it downloads under `<repo>/`. */
+  folderFiles?: string[];
   size_bytes: number | null;
   quantization: string | null;
   installed: boolean;
@@ -141,6 +143,8 @@ export interface StartDownload {
   extraFiles?: string[];
   /** One of `storage.destinations`; absent downloads into the first folder. */
   destination?: string;
+  /** Files of a Hugging Face model folder, saved under `<destination>/<repo>/`. */
+  folder?: boolean;
 }
 
 export function startDownload(request: StartDownload) {
@@ -152,6 +156,7 @@ export function startDownload(request: StartDownload) {
     ...(request.nodeId ? { node_id: request.nodeId } : {}),
     ...(request.extraFiles?.length ? { extra_files: request.extraFiles } : {}),
     ...(request.destination ? { destination: request.destination } : {}),
+    ...(request.folder ? { folder: true } : {}),
   });
 }
 
@@ -231,4 +236,15 @@ export async function trending(signal?: AbortSignal): Promise<ModelSummary[]> {
       },
     ];
   });
+}
+
+const FOLDER_FILE = /\.(safetensors|json|jinja|txt|model|tiktoken)$/i;
+
+/** The files of a repository's Hugging Face model folder (its weights in
+ *  safetensors, `config.json`, tokenizer and template), or none when the
+ *  repository has no such folder at its root. */
+export function folderFiles(files: { filename: string }[]): string[] {
+  const names = files.map((file) => file.filename).filter((name) => !name.includes("/") && FOLDER_FILE.test(name));
+  const complete = names.includes("config.json") && names.some((name) => name.endsWith(".safetensors"));
+  return complete ? names : [];
 }
