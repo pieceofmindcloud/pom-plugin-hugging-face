@@ -242,9 +242,12 @@ const FOLDER_FILE = /\.(safetensors|json|jinja|txt|model|tiktoken)$/i;
 
 /** The files of a repository's Hugging Face model folder (its weights in
  *  safetensors, `config.json`, tokenizer and template), or none when the
- *  repository has no such folder at its root. */
+ *  repository has no `config.json` at its root. */
 export function folderFiles(files: { filename: string }[]): string[] {
-  const names = files.map((file) => file.filename).filter((name) => !name.includes("/") && FOLDER_FILE.test(name));
+  // Weights may sit in a subfolder the index points into (`tensors/`).
+  const names = files
+    .map((file) => file.filename)
+    .filter((name) => FOLDER_FILE.test(name) && (!name.includes("/") || name.endsWith(".safetensors")));
   const complete = names.includes("config.json") && names.some((name) => name.endsWith(".safetensors"));
   return complete ? names : [];
 }
