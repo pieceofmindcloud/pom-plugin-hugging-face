@@ -152,7 +152,8 @@ export function startDownload(request: StartDownload) {
     repo_id: request.repoId,
     revision: request.revision ?? null,
     filename: request.filename,
-    quantization: request.quantization ?? null,
+    // A label only; older nodes refuse anything but letters, digits, `-`, `_`, `.`.
+    quantization: request.quantization ? request.quantization.replace(/[^A-Za-z0-9._-]+/g, "-").slice(0, 64) || null : null,
     ...(request.nodeId ? { node_id: request.nodeId } : {}),
     ...(request.extraFiles?.length ? { extra_files: request.extraFiles } : {}),
     ...(request.destination ? { destination: request.destination } : {}),
