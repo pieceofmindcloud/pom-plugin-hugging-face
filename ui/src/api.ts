@@ -201,6 +201,15 @@ export function errorCode(error: unknown): string | null {
   return typeof body?.error?.code === "string" ? body.error.code : null;
 }
 
+/** The node's message for a failed call (its `error.message`, else the error's own), or undefined. */
+export function errorMessage(error: unknown): string | undefined {
+  const body = (error as { body?: { error?: { message?: unknown; code?: unknown } | string } } | null)?.body;
+  const nested = typeof body?.error === "object" ? body.error?.message : body?.error;
+  if (typeof nested === "string" && nested.trim()) return nested;
+  if (error instanceof Error && error.message.trim()) return error.message;
+  return undefined;
+}
+
 type TrendingModel = {
   id?: unknown;
   author?: unknown;

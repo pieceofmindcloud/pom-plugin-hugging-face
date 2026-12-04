@@ -560,7 +560,8 @@ function DownloadDialog({
       const code = hf.errorCode(error);
       void notify({
         title: t((code && START_ERRORS[code]) || "errors.downloadFailed"),
-        body: code === "authentication_required" ? t("errors.authDetail") : undefined,
+        // An error with no message of its own shows what the node said.
+        body: code === "authentication_required" ? t("errors.authDetail") : code && START_ERRORS[code] ? undefined : hf.errorMessage(error),
         level: "error",
       });
     } finally {
